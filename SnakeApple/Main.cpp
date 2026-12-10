@@ -1,8 +1,72 @@
 ﻿# include <Siv3D.hpp> // Siv3D v0.6.16
 
+// プレイヤークラス
+struct Player
+{
+	int32 playerX = 0;
+	int32 playerY = 0;
+
+	int32 playerDirection = 0;
+
+	Texture texture{ U"😃"_emoji };
+
+	// プレイヤーの状態を更新する関数
+	void update()
+	{
+		if (KeyLeft.pressed()) {
+			playerDirection = 2;
+		}
+		if (KeyRight.pressed()) {
+			playerDirection = 0;
+		}
+		if (KeyUp.pressed()) {
+			playerDirection = 1;
+		}
+		if (KeyDown.pressed()) {
+			playerDirection = 3;
+		}
+
+		if (playerDirection == 0) {
+			playerX++;
+			if (playerX >= 10) {
+				playerX = 0;
+			}
+		}
+		if (playerDirection == 2) {
+			playerX--;
+			if (playerX <= -1) {
+				playerX = 9;
+			}
+		}
+		if (playerDirection == 1) {
+			playerY--;
+			if (playerY <= -1) {
+				playerY = 9;
+			}
+		}
+		if (playerDirection == 3) {
+			playerY++;
+			if (playerY >= 10) {
+				playerY = 0;
+			}
+		}
+
+	}
+
+	// プレイヤーを描く関数
+	void draw() const
+	{
+		texture.scaled(0.5).drawAt(Vec2{ 175 + playerX*50 ,75 + playerY*50 });
+	}
+};
+
 void Main()
 {
 	Scene::SetBackground(ColorF{ 0.6, 0.8, 0.7 });
+
+	Player player;
+
+	double accumulatedtime = 0.0;
 
 	while (System::Update())
 	{
@@ -11,6 +75,16 @@ void Main()
 				Rect(152 + x*50, 52 + y*50, 46).draw(Palette::Beige);
 			}
 		}
+
+		accumulatedtime += Scene::DeltaTime();
+
+		if (accumulatedtime > 0.5) {
+			accumulatedtime -= 0.5;
+			player.update();
+		}
+
+		player.draw();
+		
 	}
 }
 
