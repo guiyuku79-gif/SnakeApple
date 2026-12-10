@@ -6,7 +6,11 @@ void Main()
 
 	while (System::Update())
 	{
-
+		for (int32 y = 0; y < 10; y++) {
+			for (int32 x = 0; x < 10; x++) {
+				Rect(152 + x*50, 52 + y*50, 46).draw(Palette::Beige);
+			}
+		}
 	}
 }
 
