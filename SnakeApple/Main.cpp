@@ -73,6 +73,41 @@ struct Player
 	{
 		texture.scaled(0.3).drawAt(Vec2{ 175 + playerX*50 ,75 + playerY*50 });
 	}
+
+	void getApple() {
+		playerLen += 1;
+	}
+};
+
+struct Apple {
+	IntVec pos = IntVec{ 0,5 };
+	Texture texture{ U"🍎"_emoji };
+
+	void changePos(Player& player) {
+		bool flag = false;
+		while (!flag) {
+			flag = true;
+			pos = IntVec{ Random(0,9),Random(0,9) };
+
+			for (const auto& pPos : player.playerLog) {
+				if (pPos.x == pos.x && pPos.y == pos.y) {
+					flag = false;
+				}
+			}
+		}
+	}
+
+	void update(Player& player) {
+		if (pos.x == player.playerX && pos.y == player.playerY) {
+			changePos(player);
+			player.getApple();
+		}
+	}
+
+	void draw() const
+	{
+		texture.scaled(0.3).drawAt(Vec2{ 175 + pos.x * 50 ,75 + pos.y * 50 });
+	}
 };
 
 
@@ -82,6 +117,7 @@ void Main()
 
 	Player player;
 
+	Apple apple;
 	double accumulatedtime = 0.0;
 
 	while (System::Update())
@@ -100,6 +136,10 @@ void Main()
 		}
 
 		player.draw();
+
+		apple.update(player);
+
+		apple.draw();
 
 		ClearPrint();
 		//デバッグ用
