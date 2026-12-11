@@ -17,48 +17,57 @@ struct Player
 
 	int32 playerLen = 1;
 
-	Array<IntVec> playerLog;
+	Array<IntVec> playerLog = { IntVec{ 0,0 } };
+
+	bool isAlive = true;
 
 	// プレイヤーの状態を更新する関数
 	void update()
 	{
-		if (KeyLeft.pressed()) {
+		if (KeyLeft.pressed() && playerDirection != 0) {
 			playerDirection = 2;
 		}
-		if (KeyRight.pressed()) {
+		if (KeyRight.pressed() && playerDirection != 2 ) {
 			playerDirection = 0;
 		}
-		if (KeyUp.pressed()) {
+		if (KeyUp.pressed() && playerDirection != 3) {
 			playerDirection = 1;
 		}
-		if (KeyDown.pressed()) {
+		if (KeyDown.pressed() && playerDirection != 1) {
 			playerDirection = 3;
 		}
 
 		if (playerDirection == 0) {
-			playerX++;
-			if (playerX >= 10) {
-				playerX = 0;
+			if (isHit(playerX + 1, playerY)) {
+				isAlive = false;
+				return;
 			}
+			playerX++;
 		}
 		if (playerDirection == 2) {
-			playerX--;
-			if (playerX <= -1) {
-				playerX = 9;
+			if (isHit(playerX - 1, playerY)) {
+				isAlive = false;
+				return;
 			}
+			playerX--;
 		}
 		if (playerDirection == 1) {
-			playerY--;
-			if (playerY <= -1) {
-				playerY = 9;
+			if (isHit(playerX, playerY-1)) {
+				isAlive = false;
+				return;
 			}
+			playerY--;
 		}
 		if (playerDirection == 3) {
-			playerY++;
-			if (playerY >= 10) {
-				playerY = 0;
+			if (isHit(playerX, playerY + 1)) {
+				isAlive = false;
+				return;
 			}
+			playerY++;
 		}
+
+		playerX = (playerX+10)%10;
+		playerY = (playerY+10)%10;
 
 		//プレイヤーが動いたものを記録
 		playerLog.push_front(IntVec{ playerX,playerY });
@@ -71,7 +80,22 @@ struct Player
 	// プレイヤーを描く関数
 	void draw() const
 	{
-		texture.scaled(0.3).drawAt(Vec2{ 175 + playerX*50 ,75 + playerY*50 });
+		//texture.scaled(0.3).drawAt(Vec2{ 175 + playerX*50 ,75 + playerY*50 });
+		for (int32 i = 0; i < playerLen; i++) {
+			texture.scaled(0.3).drawAt(Vec2{ 175 + playerLog[i].x * 50,75 + playerLog[i].y * 50 });
+		}
+
+	}
+
+	bool isHit(int32 newX,int32 newY) {
+		newX = newX % 10;
+		newY = newY % 10;
+		for (int32 i = 1; i < playerLen; i++) {
+			if (playerLog[i].x == newX && playerLog[i].y == newY) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	void getApple() {
@@ -130,7 +154,7 @@ void Main()
 
 		accumulatedtime += Scene::DeltaTime();
 
-		if (accumulatedtime > 0.5) {
+		if (accumulatedtime > 0.5 && player.isAlive) {
 			accumulatedtime -= 0.5;
 			player.update();
 		}
@@ -143,7 +167,7 @@ void Main()
 
 		ClearPrint();
 		//デバッグ用
-		Print(player.playerLen);
+		Print(player.isAlive);
 		
 	}
 }
