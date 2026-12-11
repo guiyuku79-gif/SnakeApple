@@ -1,5 +1,10 @@
 ﻿# include <Siv3D.hpp> // Siv3D v0.6.16
 
+struct IntVec {
+	int32 x;
+	int32 y;
+};
+
 // プレイヤークラス
 struct Player
 {
@@ -9,6 +14,10 @@ struct Player
 	int32 playerDirection = 0;
 
 	Texture texture{ U"😃"_emoji };
+
+	int32 playerLen = 1;
+
+	Array<IntVec> playerLog;
 
 	// プレイヤーの状態を更新する関数
 	void update()
@@ -51,14 +60,21 @@ struct Player
 			}
 		}
 
+		//プレイヤーが動いたものを記録
+		playerLog.push_front(IntVec{ playerX,playerY });
+		if (playerLog.size() > playerLen + 1) {
+			playerLog.pop_back();
+		}
+
 	}
 
 	// プレイヤーを描く関数
 	void draw() const
 	{
-		texture.scaled(0.5).drawAt(Vec2{ 175 + playerX*50 ,75 + playerY*50 });
+		texture.scaled(0.3).drawAt(Vec2{ 175 + playerX*50 ,75 + playerY*50 });
 	}
 };
+
 
 void Main()
 {
@@ -84,6 +100,10 @@ void Main()
 		}
 
 		player.draw();
+
+		ClearPrint();
+		//デバッグ用
+		Print(player.playerLen);
 		
 	}
 }
